@@ -20,6 +20,7 @@ mod startup_routes;
 mod studio_ltc;
 mod studio_midi;
 mod studio_osc;
+mod updates;
 
 use std::{
     path::PathBuf,
@@ -71,6 +72,41 @@ struct UiState {
     osc: Arc<OscApi>,
     studio: Arc<graph_studio::GraphStudio>,
     show: Arc<openkontrol_types::show::ShowGate>,
+    startup_update: updates::StartupUpdate,
+}
+
+#[tauri::command]
+async fn available_startup_update(
+    state: tauri::State<'_, UiState>,
+) -> Result<Option<updates::AvailableUpdate>, String> {
+    Ok(state.startup_update.clone().available().await)
+}
+
+#[tauri::command]
+async fn download_startup_update(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, UiState>,
+    installer: String,
+) -> Result<(), String> {
+    use tauri::Manager;
+
+    let update = state
+        .startup_update
+        .clone()
+        .available()
+        .await
+        .ok_or("No update available")?;
+    let download = update
+        .downloads
+        .iter()
+        .find(|download| download.name == installer)
+        .ok_or("Installer unavailable for this release")?;
+    let _guard = state
+        .show
+        .begin_handover()
+        .map_err(|_| "Disarm the show before opening an update")?;
+    tauri::api::shell::open(&app.shell_scope(), &download.url, None)
+        .map_err(|error| error.to_string())
 }
 
 #[derive(Clone, serde::Serialize)]
@@ -698,6 +734,7 @@ fn main() {
     };
 
     let runtime = tokio::runtime::Runtime::new().expect("failed to start tokio runtime");
+    let startup_update = updates::StartupUpdate::start(runtime.handle());
     let ports = BridgePorts {
         rest: config.api.rest_port,
         websocket: config.api.websocket_port,
@@ -725,10 +762,13 @@ fn main() {
             osc,
             studio,
             show,
+            startup_update,
             ports,
         })
         .invoke_handler(tauri::generate_handler![
             bridge_ports,
+            available_startup_update,
+            download_startup_update,
             routing_validate_graph,
             routing_midi_ports,
             studio_registry,

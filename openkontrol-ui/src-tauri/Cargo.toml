@@ -1,6 +1,6 @@
 [package]
 name = "openkontrol-ui"
-version = "0.1.0"
+version = "0.1.1-preview.1"
 edition = "2021"
 
 [build-dependencies]
@@ -32,7 +32,8 @@ openkontrol-websocket-api = { path = "../../crates/api/websocket" }
 openkontrol-osc-api = { path = "../../crates/api/osc" }
 openkontrol-midi-api = { path = "../../crates/api/midi" }
 openkontrol-smpte-api = { path = "../../crates/api/smpte" }
-reqwest = { version = "0.12", default-features = false, features = ["json"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+semver = "1"
 
 [features]
 default = ["custom-protocol"]

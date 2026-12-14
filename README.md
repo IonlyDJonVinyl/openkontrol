@@ -4,7 +4,9 @@ Open-source show control for Pioneer DJ and AlphaTheta gear on PRO DJ LINK.
 
 ## Download
 
-Get the Windows x64 MSI or Setup EXE from [GitHub Releases](https://github.com/IonlyDJonVinyl/openkontrol/releases). The preview is for setup and rehearsal. The [acceptance matrix](docs/MASTER_PROGRESS.md) tracks which hardware combinations and outputs have been verified.
+Get the Windows x64 MSI, Windows Setup EXE or macOS Universal DMG from [GitHub Releases](https://github.com/IonlyDJonVinyl/openkontrol/releases). The preview is for setup and rehearsal. The [acceptance matrix](docs/MASTER_PROGRESS.md) tracks which hardware combinations and outputs have been verified.
+
+OpenKontrol checks for updates once when the desktop app starts. When a newer release is available, **Update** opens its official installer download.
 
 1. Connect the OpenKontrol computer to the booth's PRO DJ LINK switch.
 2. Open **Live** to check deck detection and timing.

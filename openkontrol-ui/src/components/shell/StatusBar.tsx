@@ -1,6 +1,7 @@
 import { isDesktop } from "../../lib/api";
 import { useStore } from "../../stores/useStore";
 import { StatusDot } from "../ui/Badge";
+import { version } from "../../../package.json";
 
 function Sep() {
   return <span className="text-[var(--border-strong)]">·</span>;
@@ -38,7 +39,7 @@ export default function StatusBar() {
         <Sep />
         <span>{isDesktop ? "Desktop" : "Web"}</span>
         <Sep />
-        <span className="text-faint">v0.1.0</span>
+        <span className="text-faint">v{version}</span>
       </div>
     </footer>
   );

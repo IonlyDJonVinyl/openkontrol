@@ -8,6 +8,10 @@ on:
         type: choice
         default: all
         options: [all, windows, macos]
+      release_tag:
+        description: Preview tag matching the app version. Use with all platforms.
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -40,6 +44,8 @@ jobs:
       - name: Build MSI and Setup EXE
         working-directory: openkontrol-ui
         run: npm run desktop:build -- --ci --bundles msi,nsis -- --locked
+      - name: Test the startup update checker
+        run: cargo test --locked --release -p openkontrol-ui updates::tests
       - name: Verify installation and secure first run
         shell: pwsh
         run: |
@@ -102,3 +108,53 @@ jobs:
           name: macos-installer
           path: packages/OpenKontrol-macOS-Universal.dmg
           if-no-files-found: error
+
+  publish:
+    name: Publish preview
+    needs: [windows, macos]
+    if: github.ref == 'refs/heads/main' && inputs.release_tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-installers
+          path: packages
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-installer
+          path: packages
+      - name: Publish verified packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          version=$(jq -er .version openkontrol-ui/package.json)
+          bundle_version=$(jq -er .package.version openkontrol-ui/src-tauri/tauri.conf.json)
+          [[ "$RELEASE_TAG" == "v$version" && "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-preview\.[0-9]+$ ]]
+          [[ "$bundle_version" == "${version%-preview.*}" ]]
+          files=(OpenKontrol-Windows-x64.msi OpenKontrol-Windows-x64-Setup.exe OpenKontrol-macOS-Universal.dmg)
+          (
+            cd packages
+            sha256sum "${files[@]}" > SHA256SUMS.txt
+          )
+          notes="$RUNNER_TEMP/openkontrol-release-notes.md"
+          cat > "$notes" <<'NOTES'
+          ### Downloads
+
+          Windows x64 is available as MSI and Setup EXE. The MSI passed installation, a disarmed first launch and uninstall on a fresh Windows runner.
+
+          The macOS Universal DMG was verified for Apple silicon and Intel. Developer ID signing and Apple notarization remain pending.
+
+          ### Updates
+
+          OpenKontrol checks GitHub Releases once when the app starts. When a newer version is available, the Update button opens the official installer download.
+          NOTES
+          gh release create "$RELEASE_TAG" "${files[@]/#/packages/}" packages/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "OpenKontrol $version" --notes-file "$notes" --generate-notes

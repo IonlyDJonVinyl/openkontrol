@@ -14,6 +14,7 @@ import TitleBar from "./components/shell/TitleBar";
 import Sidebar, { type View } from "./components/shell/Sidebar";
 import TopBar from "./components/shell/TopBar";
 import StatusBar from "./components/shell/StatusBar";
+import UpdateBanner from "./components/shell/UpdateBanner";
 import ShowView from "./components/views/ShowView";
 import CueTimelineView from "./components/views/CueTimelineView";
 import GraphStudioView from "./components/views/GraphStudioView";
@@ -395,6 +396,7 @@ export default function App() {
       <div className="flex flex-1 min-h-0">
         <Sidebar view={view} onChange={changeView} />
         <div className="flex flex-col flex-1 min-w-0 min-h-0">
+          <UpdateBanner disarmed={show?.armed === false && !show.handover} />
           {view !== "studio" && <TopBar title={heading.title} subtitle={heading.subtitle} actions={show?.required && (
             <button type="button" onClick={() => changeView("show")}
               className={`border px-3 py-1.5 font-bold ${show.armed ? "border-[#73ed9f] text-[#73ed9f]" : "border-[#ffcc66] text-[#ffcc66]"}`}>
