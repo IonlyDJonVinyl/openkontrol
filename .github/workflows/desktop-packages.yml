@@ -1,0 +1,94 @@
+name: Desktop packages
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_BUILD_JOBS: "2"
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: openkontrol-ui/package-lock.json
+      - name: Set up stable Rust
+        run: rustup default stable
+      - name: Install frontend dependencies
+        working-directory: openkontrol-ui
+        run: npm ci
+      - name: Build MSI and Setup EXE
+        working-directory: openkontrol-ui
+        run: npm run desktop:build -- --ci --bundles msi,nsis -- --locked
+      - name: Verify installation and secure first run
+        shell: pwsh
+        run: |
+          $msi = @(Get-ChildItem target/release/bundle/msi -Filter '*.msi' -File)
+          $setup = @(Get-ChildItem target/release/bundle/nsis -Filter '*-setup.exe' -File)
+          if ($msi.Count -ne 1 -or $setup.Count -ne 1) { throw 'Expected one MSI and one Setup EXE.' }
+          ./scripts/test-clean-windows.ps1 -Installer $msi[0].FullName -DisposableVM
+          New-Item -ItemType Directory -Path packages | Out-Null
+          Copy-Item -LiteralPath $msi[0].FullName -Destination packages/OpenKontrol-Windows-x64.msi
+          Copy-Item -LiteralPath $setup[0].FullName -Destination packages/OpenKontrol-Windows-x64-Setup.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installers
+          path: packages/*
+          if-no-files-found: error
+
+  macos:
+    name: macOS Universal
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: openkontrol-ui/package-lock.json
+      - name: Set up stable Rust
+        run: |
+          rustup default stable
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - name: Install frontend dependencies
+        working-directory: openkontrol-ui
+        run: npm ci
+      - name: Build Universal disk image
+        working-directory: openkontrol-ui
+        run: npm run desktop:build -- --ci --target universal-apple-darwin --bundles app,dmg -- --locked
+      - name: Verify disk image and both CPU architectures
+        run: |
+          set -euo pipefail
+          bundle=target/universal-apple-darwin/release/bundle
+          dmg=("$bundle"/dmg/*.dmg)
+          test "${#dmg[@]}" -eq 1
+          hdiutil verify "${dmg[0]}"
+          app=("$bundle"/macos/*.app)
+          test "${#app[@]}" -eq 1
+          executable=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "${app[0]}/Contents/Info.plist")
+          lipo -verify_arch arm64 x86_64 "${app[0]}/Contents/MacOS/$executable"
+          mkdir packages
+          cp "${dmg[0]}" packages/OpenKontrol-macOS-Universal.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-installer
+          path: packages/OpenKontrol-macOS-Universal.dmg
+          if-no-files-found: error

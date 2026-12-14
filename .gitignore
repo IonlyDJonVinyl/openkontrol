@@ -1,0 +1,39 @@
+# Rust
+target/
+**/*.rs.bk
+# Cargo.lock is committed on purpose: this workspace ships binaries
+# (daemon, cdj-simulator, desktop UI), and apps need reproducible builds.
+
+# Node
+node_modules/
+frontend/dist/
+openkontrol-ui/dist/
+
+# Graphify scratch output
+graphify-out/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data
+data/
+*.db
+
+# Environment
+.env
+.env.local
+
+# Logs
+*.log
+*.log.err
+
+# Local capture/dev scratch
+_capture_sim.ps1
+sim-capture.png

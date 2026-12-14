@@ -1,0 +1,19 @@
+[package]
+name = "openkontrol-rest-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+anyhow.workspace = true
+thiserror.workspace = true
+axum.workspace = true
+tower-http.workspace = true
+dashmap.workspace = true
+openkontrol-event-bus = { path = "../../core/event-bus" }
+openkontrol-types = { path = "../../core/types" }
+openkontrol-smpte-api = { path = "../smpte" }

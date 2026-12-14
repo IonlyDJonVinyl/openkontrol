@@ -1,0 +1,34 @@
+[package]
+name = "openkontrol-daemon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+tracing-appender.workspace = true
+anyhow.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+dashmap.workspace = true
+clap = { version = "4", features = ["derive"] }
+openkontrol-event-bus = { path = "../../crates/core/event-bus" }
+openkontrol-types = { path = "../../crates/core/types" }
+openkontrol-config = { path = "../../crates/core/config" }
+openkontrol-discovery = { path = "../../crates/services/discovery" }
+openkontrol-deck-state = { path = "../../crates/services/deck-state" }
+openkontrol-beat-engine = { path = "../../crates/services/beat-engine" }
+openkontrol-timing-engine = { path = "../../crates/services/timing-engine" }
+openkontrol-metadata-engine = { path = "../../crates/services/metadata-engine" }
+openkontrol-waveform-engine = { path = "../../crates/services/waveform-engine" }
+openkontrol-recording = { path = "../../crates/services/recording" }
+openkontrol-plugin-system = { path = "../../crates/services/plugin-system" }
+openkontrol-rest-api = { path = "../../crates/api/rest" }
+openkontrol-websocket-api = { path = "../../crates/api/websocket" }
+openkontrol-osc-api = { path = "../../crates/api/osc" }
+openkontrol-midi-api = { path = "../../crates/api/midi" }
+openkontrol-smpte-api = { path = "../../crates/api/smpte" }

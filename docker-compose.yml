@@ -1,0 +1,15 @@
+version: "3.8"
+
+services:
+  openkontrol:
+    build: .
+    container_name: openkontrol
+    ports:
+      - "8080:8080"
+      - "9000:9000"
+      - "50000:50000/udp"
+    volumes:
+      - ./data:/app/data
+      - ./config.json:/etc/openkontrol/config.json:ro
+    network_mode: "host"
+    restart: unless-stopped

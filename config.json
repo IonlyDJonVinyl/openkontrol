@@ -1,0 +1,43 @@
+{
+  "require_show_arm": true,
+  "network": {
+    "discovery_port": 50000,
+    "heartbeat_timeout_ms": 5000,
+    "scan_interval_ms": 2000,
+    "bind_address": "0.0.0.0"
+  },
+  "api": {
+    "rest_port": 8080,
+    "websocket_port": 8081,
+    "cors_origins": ["*"],
+    "bind_address": "127.0.0.1"
+  },
+  "osc": {
+    "enabled": true,
+    "port": 9000,
+    "destinations": []
+  },
+  "midi": {
+    "enabled": true,
+    "output_port_name": null,
+    "clock_enabled": false
+  },
+  "smpte": {
+    "enabled": true,
+    "auto_start": false,
+    "device": null,
+    "frame_rate": "25"
+  },
+  "plugin": {
+    "enabled": true,
+    "plugin_dirs": ["./plugins"]
+  },
+  "logging": {
+    "level": "info",
+    "file": null
+  },
+  "storage": {
+    "db_path": "./data/openkontrol.db",
+    "recording_dir": "./data/recordings"
+  }
+}

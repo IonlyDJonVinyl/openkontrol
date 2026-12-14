@@ -1,0 +1,54 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/core/event-bus",
+    "crates/core/types",
+    "crates/core/config",
+    "crates/services/discovery",
+    "crates/services/deck-state",
+    "crates/services/beat-engine",
+    "crates/services/timing-engine",
+    "crates/services/metadata-engine",
+    "crates/services/waveform-engine",
+    "crates/services/recording",
+    "crates/services/plugin-system",
+    "crates/api/rest",
+    "crates/api/websocket",
+    "crates/api/osc",
+    "crates/api/midi",
+    "crates/api/smpte",
+    "apps/openkontrol-daemon",
+    "apps/cdj-simulator",
+    "openkontrol-ui/src-tauri",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/IonlyDJonVinyl/OpenKontrol"
+
+[workspace.dependencies]
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tracing-appender = "0.2"
+anyhow = "1"
+thiserror = "1"
+uuid = { version = "1", features = ["v4", "v5", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+dashmap = "5"
+futures = "0.3"
+parking_lot = "0.12"
+snafu = "0.8"
+crossbeam = "0.8"
+axum = { version = "0.7", features = ["ws"] }
+axum-extra = "0.9"
+tower-http = { version = "0.5", features = ["cors"] }
+tower = "0.4"
+rosc = "0.3"
+midly = "0.5"
+clap = { version = "4", features = ["derive"] }
+cpal = "0.15"

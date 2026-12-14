@@ -1,0 +1,39 @@
+[package]
+name = "openkontrol-ui"
+version = "0.1.0"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "1", features = [] }
+
+[dependencies]
+tauri = { version = "1", features = ["dialog-open", "shell-open", "window-all"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+anyhow = { workspace = true }
+dashmap = { workspace = true }
+
+openkontrol-event-bus = { path = "../../crates/core/event-bus" }
+openkontrol-types = { path = "../../crates/core/types" }
+openkontrol-config = { path = "../../crates/core/config" }
+openkontrol-discovery = { path = "../../crates/services/discovery" }
+openkontrol-deck-state = { path = "../../crates/services/deck-state" }
+openkontrol-beat-engine = { path = "../../crates/services/beat-engine" }
+openkontrol-timing-engine = { path = "../../crates/services/timing-engine" }
+openkontrol-metadata-engine = { path = "../../crates/services/metadata-engine" }
+openkontrol-waveform-engine = { path = "../../crates/services/waveform-engine" }
+openkontrol-recording = { path = "../../crates/services/recording" }
+openkontrol-plugin-system = { path = "../../crates/services/plugin-system" }
+openkontrol-rest-api = { path = "../../crates/api/rest" }
+openkontrol-websocket-api = { path = "../../crates/api/websocket" }
+openkontrol-osc-api = { path = "../../crates/api/osc" }
+openkontrol-midi-api = { path = "../../crates/api/midi" }
+openkontrol-smpte-api = { path = "../../crates/api/smpte" }
+reqwest = { version = "0.12", default-features = false, features = ["json"] }
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
