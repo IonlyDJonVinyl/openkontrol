@@ -1,6 +1,6 @@
 # OpenKontrol mastervoortgang
 
-Bijgewerkt op 2026-12-13. Elke rij volgt één afzonderlijk opleverpunt. DONE blijft gesloten zonder concrete regressie. BLOCKED wordt pas opnieuw getest als de vereiste omgeving, toestemming of apparatuur beschikbaar is.
+Bijgewerkt op 2026-12-14. Elke rij volgt één afzonderlijk opleverpunt. DONE blijft gesloten zonder concrete regressie. BLOCKED wordt pas opnieuw getest als de vereiste omgeving, toestemming of apparatuur beschikbaar is.
 
 | Feature | Status | Bewijs of resterend |
 | --- | --- | --- |
@@ -30,8 +30,8 @@ Bijgewerkt op 2026-12-13. Elke rij volgt één afzonderlijk opleverpunt. DONE bl
 | Resolume-integratie | PARTIAL | Actieve clip-ID, foutdiagnostiek en reconnect getest via mock-HTTP en browser. Deck → Resolume verstuurt het gekozen clipcommando als OSC-integer, gecontroleerd met een lokale UDP-ontvanger. Receiverfeedback in routes en externe acceptatie staan open. |
 | Resolume-acceptatie | BLOCKED | Vereist een echte Arena- of Avenue-instantie en testcompositie. |
 | Andere integraties en presets | TODO | Gevalideerde workflows voor grandMA3, TouchDesigner, MagicQ, Ableton en QLC+ bouwen. |
-| Windows-installer en eerste start | PARTIAL | NSIS-build, WebView2-bootstrapper, gebruikersconfiguratie en legacy-arming getest. Geautomatiseerde OS-acceptatie staat in CI. |
-| Schone Windows-installatie en firewallacceptatie | BLOCKED | Vereist bereikbare wegwerp-VM of Windows CI-runner. |
+| Windows-installer en eerste start | DONE | MSI en NSIS zijn gebouwd. Op een verse Windows-runner installeerde en startte de MSI met show-arming verplicht, de show disarmed en de API op loopback. Stille de-installatie slaagde. [Windows-test](https://github.com/IonlyDJonVinyl/openkontrol/actions/runs/49295702014/job/151674446455). |
+| Schone Windows-installatie en firewallacceptatie | PARTIAL | De verse Windows-runner zag de lokale UDP-discovery na installatie. De firewallprofielen bleven gelijk. WebView2-installatie op een systeem zonder bestaande runtime en inkomend verkeer via een fysieke adapter staan open. |
 | Updatefreeze, migratie, backup en rollback | TODO | Verifieerbare versie- en configuratierollback en stabiel updatekanaal bouwen. |
 | Geauthenticeerde bediening op afstand | TODO | Privileged remote control is gesloten; opt-in autorisatie, sessies en audit uitbreiden. |
 | Geavanceerde automatisering en redundantie | TODO | Multi-machine-overname, cueworkflow en uitgebreide graphcommando’s bouwen na de basis. |

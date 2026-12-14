@@ -2,8 +2,12 @@ name: Desktop packages
 
 on:
   workflow_dispatch:
-  push:
-    tags: ["v*"]
+    inputs:
+      platform:
+        description: Packages to build
+        type: choice
+        default: all
+        options: [all, windows, macos]
 
 permissions:
   contents: read
@@ -16,6 +20,7 @@ env:
 jobs:
   windows:
     name: Windows x64
+    if: inputs.platform != 'macos'
     runs-on: windows-2022
     timeout-minutes: 45
     steps:
@@ -53,6 +58,7 @@ jobs:
 
   macos:
     name: macOS Universal
+    if: inputs.platform != 'windows'
     runs-on: macos-15
     timeout-minutes: 45
     steps:
@@ -81,10 +87,14 @@ jobs:
           dmg=("$bundle"/dmg/*.dmg)
           test "${#dmg[@]}" -eq 1
           hdiutil verify "${dmg[0]}"
-          app=("$bundle"/macos/*.app)
+          mountpoint=$(mktemp -d)
+          hdiutil attach -readonly -nobrowse -mountpoint "$mountpoint" "${dmg[0]}"
+          trap 'hdiutil detach "$mountpoint"' EXIT
+          app=("$mountpoint"/*.app)
           test "${#app[@]}" -eq 1
           executable=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "${app[0]}/Contents/Info.plist")
-          lipo -verify_arch arm64 x86_64 "${app[0]}/Contents/MacOS/$executable"
+          lipo "${app[0]}/Contents/MacOS/$executable" -verify_arch arm64 x86_64
+          lipo "${app[0]}/Contents/MacOS/$executable" -archs
           mkdir packages
           cp "${dmg[0]}" packages/OpenKontrol-macOS-Universal.dmg
       - uses: actions/upload-artifact@v4
